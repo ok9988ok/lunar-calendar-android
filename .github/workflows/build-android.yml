@@ -27,17 +27,24 @@ jobs:
     - name: Install system dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y python3-pip git zip unzip automake libtool pkg-config autoconf autoconf-archive libtool-bin
+        sudo apt-get install -y \
+          build-essential git zip unzip \
+          automake autoconf libtool libtool-bin libltdl-dev \
+          autoconf-archive gettext autopoint pkg-config \
+          zlib1g-dev libffi-dev libssl-dev
 
     - name: Install python-for-android
       run: |
         pip install --upgrade pip
-        pip install python-for-android cython==0.29.37
+        pip install python-for-android "cython<3"
 
     - name: Build APK
       run: |
         export ANDROID_HOME=/usr/local/lib/android/sdk
         export ANDROID_NDK=/usr/local/lib/android/sdk/ndk/25b
+        export PATH=/usr/bin:/usr/sbin:$PATH
+        export ACLOCAL_PATH=/usr/share/aclocal:/usr/local/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}
+        export LIBTOOLIZE=libtoolize
         python -m pythonforandroid.toolchain create \
           --dist_name=laohuangli \
           --bootstrap=sdl2 \
