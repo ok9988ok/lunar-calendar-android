@@ -7,59 +7,61 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    
+    runs-on:ubuntu-latest
+
     steps:
-    - name: Checkout code
+    - name: Checkout
       uses: actions/checkout@v5
 
     - name: Set up JDK 17
       uses: actions/setup-java@v5
       with:
-        java-version: '17'
-        distribution: 'temurin'
+        java-version:'17'
+        distribution:'temurin'
 
-    - name: Set up Python
+    - name: Set up Python 3.10
       uses: actions/setup-python@v6
       with:
-        python-version: '3.10'
+        python-version:'3.10'
 
-    - name: Install system dependencies
-      run: |
+    - name: Install system deps
+      run:|
         sudo apt-get update
-        sudo apt-get install -y \
-          build-essential git zip unzip \
-          automake autoconf libtool libtool-bin libltdl-dev \
-          autoconf-archive gettext autopoint pkg-config \
-          zlib1g-dev libffi-dev libssl-dev
+        sudo apt-get install-y\
+          build-essential git zip unzip\
+          openjdk-17-jdk\
+          autoconf automake libtool libtool-bin libltdl-dev\
+          autoconf-archive gettext autopoint pkg-config\
+          zlib1g-dev libffi-dev libssl-dev\
+          libncurses5-dev libncursesw5-dev cmake curl
 
-    - name: Install python-for-android
-      run: |
-        pip install --upgrade pip
-        pip install "python-for-android==2024.01.21" "cython==0.29.37"
+    - name: Install buildozer + cython<3
+      run:|
+        python3 -m pip install--upgrade pip setuptools wheel
+        python3 -m pip install"cython==0.29.37""buildozer==1.5.0"
+        echo"$HOME/.local/bin">>$GITHUB_PATH
+
+    - name: Accept SDK licenses
+      run:|
+        mkdir-p "$HOME/.buildozer/android/platform/android-sdk"
+        echo"y"|sudo tee-a /dev/null >/dev/null
+        export APP_ANDROID_ACCEPT_SDK_LICENSE=1
 
     - name: Build APK
-      run: |
-        export ANDROID_HOME=/usr/local/lib/android/sdk
-        export ANDROID_NDK=/usr/local/lib/android/sdk/ndk/25b
-        export ACLOCAL_PATH=/usr/share/aclocal:/usr/local/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}
-        python3 -m pythonforandroid.toolchain create \
-          --dist_name=laohuangli \
-          --bootstrap=sdl2 \
-          --requirements=python3==3.10,kivy==2.3.0,lunar-python,pyjnius \
-          --arch=arm64-v8a \
-          --arch=armeabi-v7a \
-          --copy-libs \
-          --ndk-api=21 \
-          --android-api=34 \
-          --debug
+      run:|
+        export PATH="$HOME/.local/bin:$PATH"
+        export BUILDOZER_WARN_ON_ROOT=0
+        export APP_ANDROID_ACCEPT_SDK_LICENSE=1
+        export JAVA_OPTS="-Xmx4g"
+        buildozer-v android debug
       env:
-        JAVA_OPTS: -Xmx4g
+        ANDROIDAPI:34
+        ANDROIDMINAPI:21
 
     - name: Upload APK
       if: success()
       uses: actions/upload-artifact@v4
       with:
         name: lunar-calendar-apk
-        path: dist/*.apk
-        retention-days: 30
+        path: bin/*.apk
+        retention-days:30
