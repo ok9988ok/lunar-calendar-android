@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on:ubuntu-latest
+    runs-on: ubuntu-latest
 
     steps:
     - name: Checkout
@@ -16,47 +16,35 @@ jobs:
     - name: Set up JDK 17
       uses: actions/setup-java@v5
       with:
-        java-version:'17'
-        distribution:'temurin'
+        java-version: '17'
+        distribution: 'temurin'
 
     - name: Set up Python 3.10
       uses: actions/setup-python@v6
       with:
-        python-version:'3.10'
+        python-version: '3.10'
 
     - name: Install system deps
-      run:|
+      run: |
         sudo apt-get update
-        sudo apt-get install-y\
-          build-essential git zip unzip\
-          openjdk-17-jdk\
-          autoconf automake libtool libtool-bin libltdl-dev\
-          autoconf-archive gettext autopoint pkg-config\
-          zlib1g-dev libffi-dev libssl-dev\
-          libncurses5-dev libncursesw5-dev cmake curl
+        sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk autoconf automake libtool libtool-bin libltdl-dev autoconf-archive gettext autopoint pkg-config zlib1g-dev libffi-dev libssl-dev libncurses5-dev libncursesw5-dev cmake curl
 
-    - name: Install buildozer + cython<3
-      run:|
-        python3 -m pip install--upgrade pip setuptools wheel
-        python3 -m pip install"cython==0.29.37""buildozer==1.5.0"
-        echo"$HOME/.local/bin">>$GITHUB_PATH
-
-    - name: Accept SDK licenses
-      run:|
-        mkdir-p "$HOME/.buildozer/android/platform/android-sdk"
-        echo"y"|sudo tee-a /dev/null >/dev/null
-        export APP_ANDROID_ACCEPT_SDK_LICENSE=1
+    - name: Install buildozer and cython
+      run: |
+        python3 -m pip install --upgrade pip setuptools wheel
+        python3 -m pip install "cython==0.29.37" "buildozer==1.5.0"
+        echo "$HOME/.local/bin" >> $GITHUB_PATH
 
     - name: Build APK
-      run:|
+      run: |
         export PATH="$HOME/.local/bin:$PATH"
         export BUILDOZER_WARN_ON_ROOT=0
         export APP_ANDROID_ACCEPT_SDK_LICENSE=1
         export JAVA_OPTS="-Xmx4g"
-        buildozer-v android debug
+        buildozer -v android debug
       env:
-        ANDROIDAPI:34
-        ANDROIDMINAPI:21
+        ANDROIDAPI: '34'
+        ANDROIDMINAPI: '21'
 
     - name: Upload APK
       if: success()
@@ -64,4 +52,4 @@ jobs:
       with:
         name: lunar-calendar-apk
         path: bin/*.apk
-        retention-days:30
+        retention-days: 30
