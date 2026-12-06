@@ -38,7 +38,6 @@ jobs:
       run: |
         export ANDROID_HOME=/usr/local/lib/android/sdk
         export ANDROID_NDK=/usr/local/lib/android/sdk/ndk/25b
-        # 用 toolchain 直接编译，绕过 buildozer
         python -m pythonforandroid.toolchain create \
           --dist_name=laohuangli \
           --bootstrap=sdl2 \
@@ -47,6 +46,7 @@ jobs:
           --arch=armeabi-v7a \
           --copy-libs \
           --ndk-api=21 \
+          --android-api=34 \
           --debug
       env:
         JAVA_OPTS: -Xmx4g
