@@ -42,10 +42,8 @@ jobs:
       run: |
         export ANDROID_HOME=/usr/local/lib/android/sdk
         export ANDROID_NDK=/usr/local/lib/android/sdk/ndk/25b
-        export PATH=/usr/bin:/usr/sbin:$PATH
         export ACLOCAL_PATH=/usr/share/aclocal:/usr/local/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}
-        export LIBTOOLIZE=libtoolize
-        python -m pythonforandroid.toolchain create \
+        python3 -m pythonforandroid.toolchain create \
           --dist_name=laohuangli \
           --bootstrap=sdl2 \
           --requirements=python3,kivy,lunar-python,pyjnius \
