@@ -1,0 +1,20 @@
+[app]
+title = 老黄历
+package.name = laohuangli
+package.domain = com.lunar
+source.dir = .
+source.include_exts = py,png,jpg,kv,json
+version = 1.0.0
+requirements = python3,kivy,lunar-python,pyjnius
+orientation = portrait
+fullscreen = 0
+android.permissions = INTERNET
+android.api = 33
+android.minapi = 21
+android.sdk = 33
+android.ndk = 25b
+android.gradle_version = 8.0.0
+android.buildtools = 33.0.2
+android.accept_sdk_license = True
+warn_on_root = False
+log_level = 2
