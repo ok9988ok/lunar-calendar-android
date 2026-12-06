@@ -27,7 +27,7 @@ jobs:
     - name: Install system dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y python3-pip git zip unzip automake libtool pkg-config
+        sudo apt-get install -y python3-pip git zip unzip automake libtool pkg-config autoconf autoconf-archive libtool-bin
 
     - name: Install Buildozer
       run: |
@@ -40,6 +40,11 @@ jobs:
       env:
         BUILDOZER_WARN_ON_ROOT: 0
         JAVA_OPTS: -Xmx4g
+        # 关键：告诉 buildozer 用系统已有的 SDK/NDK，别自己下载
+        ANDROIDSDK: /usr/local/lib/android/sdk
+        ANDROIDNDK: /usr/local/lib/android/sdk/ndk/25b
+        ANDROIDAPI: 33
+        ANDROIDMINAPI: 21
 
     - name: Upload APK
       if: success()
