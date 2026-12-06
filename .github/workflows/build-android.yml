@@ -19,7 +19,7 @@ jobs:
           -v ${{ github.workspace }}:/home/user/app \
           -w /home/user/app \
           kivy/buildozer:latest \
-          buildozer android debug
+          android debug
 
     - name: Upload APK
       if: success()
