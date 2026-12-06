@@ -36,7 +36,7 @@ jobs:
     - name: Install python-for-android
       run: |
         pip install --upgrade pip
-        pip install python-for-android "cython<3"
+        pip install "python-for-android==2024.01.21" "cython==0.29.37"
 
     - name: Build APK
       run: |
@@ -46,7 +46,7 @@ jobs:
         python3 -m pythonforandroid.toolchain create \
           --dist_name=laohuangli \
           --bootstrap=sdl2 \
-          --requirements=python3,kivy,lunar-python,pyjnius \
+          --requirements=python3==3.10,kivy==2.3.0,lunar-python,pyjnius \
           --arch=arm64-v8a \
           --arch=armeabi-v7a \
           --copy-libs \
