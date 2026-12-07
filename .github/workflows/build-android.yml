@@ -3,14 +3,16 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
-    - name: Checkout
+    - name: Checkout code
       uses: actions/checkout@v5
 
     - name: Set up JDK 17
@@ -24,15 +26,35 @@ jobs:
       with:
         python-version: '3.10'
 
-    - name: Install system deps
+    - name: Install system dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk autoconf automake libtool libtool-bin libltdl-dev autoconf-archive gettext autopoint pkg-config zlib1g-dev libffi-dev libssl-dev libncurses5-dev libncursesw5-dev cmake curl
+        sudo apt-get install -y \
+          build-essential \
+          git \
+          zip \
+          unzip \
+          autoconf \
+          automake \
+          libtool \
+          libtool-bin \
+          libltdl-dev \
+          autoconf-archive \
+          gettext \
+          autopoint \
+          pkg-config \
+          zlib1g-dev \
+          libffi-dev \
+          libssl-dev \
+          libncurses5-dev \
+          libncursesw5-dev \
+          cmake \
+          curl
 
-    - name: Install buildozer and cython
+    - name: Install Python dependencies
       run: |
         python3 -m pip install --upgrade pip setuptools wheel
-        python3 -m pip install "cython==0.29.37" "buildozer==1.5.0"
+        python3 -m pip install "cython==0.29.37" "buildozer==1.5.0" "python-for-android==2024.1.21"
         echo "$HOME/.local/bin" >> $GITHUB_PATH
 
     - name: Build APK
@@ -47,9 +69,8 @@ jobs:
         ANDROIDMINAPI: '21'
 
     - name: Upload APK
-      if: success()
       uses: actions/upload-artifact@v4
       with:
-        name: lunar-calendar-apk
+        name: lunar-calendar-android-apk
         path: bin/*.apk
-        retention-days: 30
+        if-no-files-found: error
